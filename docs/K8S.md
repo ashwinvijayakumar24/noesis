@@ -1,7 +1,8 @@
 # Kubernetes: the Noesis backend as a self-healing, autoscaling workload
 
-A learning build. Noesis runs on ECS in production and the compose stack is the
-local development environment; nothing here is deployed. The point was to take
+A learning build. While Noesis was live, its backend ran as a Docker Compose stack
+on one EC2 host (`infra/docker-compose.prod.yml`). That host has since been shut
+down, and nothing here was ever deployed. The point was to take
 a workload with real, awkward properties — a stateless API, a long-running
 I/O-bound Celery worker, and a stateful broker they both depend on — and make
 Kubernetes handle its actual failure modes rather than a tutorial's.
@@ -633,11 +634,11 @@ a real improvement and it is not the same thing as secret management.
 
 Stated so the writeup is not read as more than it is.
 
-- **It is not deployed.** Production is ECS. Nothing here has served a user
+- **It is not deployed.** Production was Docker Compose on one EC2 host. Nothing here has served a user
   request.
 - **EKS was not attempted.** Every number here is from kind on one laptop.
   Nothing was run on a managed control plane.
-- **Postgres is not deployed** — production is Supabase, remote and managed, so
+- **Postgres is not deployed** — production was Supabase, remote and managed, so
   there is nothing to model in-cluster.
 - **The frontend is not deployed** — it is on Vercel.
 - **GROBID and Docling are not deployed** (`infra/k8s/01-configmap.yaml` points

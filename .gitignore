@@ -176,3 +176,10 @@ supabase/.temp/
 # run logs, market research. Useful to the author, noise to anyone else, and
 # not about the product. Kept locally, out of the repo.
 private/
+
+# Personal coding-assistant configuration
+.mcp.json
+.claudeignore
+skills-lock.json
+claude.md
+CLAUDE.md

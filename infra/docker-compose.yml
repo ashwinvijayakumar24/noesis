@@ -121,14 +121,14 @@ services:
       # INTENDED: mount the migrations directory read-only so files can be
       # applied by path inside the container:
       #   - ../services/backend/migrations:/migrations:ro
-      # DISABLED because this repo lives under /Applications, which is NOT in
+      # DISABLED because a clone outside the default shared folders is NOT in
       # Docker Desktop's default file-sharing allowlist (/Users, /Volumes,
       # /private, /tmp, /var/folders). With the mount enabled the container
       # refuses to start:
       #   Error response from daemon: mounts denied: the path
       #   .../services/backend/migrations is not shared from the host
       # Fix if you want it: Docker Desktop -> Settings -> Resources ->
-      # File Sharing -> add /Applications/Ashwin, then restart Docker and
+      # File Sharing -> add the folder that holds your clone, then restart Docker and
       # uncomment the line above.
       #
       # Until then, apply migrations over stdin — works with no mount at all:
@@ -264,8 +264,9 @@ services:
     container_name: noesis-frontend
     environment:
       VITE_API_URL: http://localhost:8000
-      VITE_SUPABASE_URL: https://ufnaadgdrraqnatvgarq.supabase.co
-      VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVmbmFhZGdkcnJhcW5hdHZnYXJxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk5MDE5OTYsImV4cCI6MjA3NTQ3Nzk5Nn0.YenRMtTC6pT-jEaJIJ9DteIpQpDXAfnE90PjJznuIkk
+      # Your own Supabase project. Export both, or put them in infra/.env.
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
+      VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
     ports:
       - "5173:5173"
     depends_on:
