@@ -18,7 +18,7 @@ export default {
         // 'heading': ['Outfit', 'Inter', 'sans-serif'],                    // option 6: clean
         // 'heading': ['Figtree', 'Inter', 'sans-serif'],                   // option 7: friendly
         // 'heading': ['Bricolage Grotesque', 'Inter', 'sans-serif'],       // option 8: editorial
-        'heading': ['Helvetica Now Display', 'Helvetica Neue', 'Arial', 'sans-serif'],  // option 9: Helvetica Now Display (local)
+        'heading': ['Inter', 'sans-serif'],
       },
       letterSpacing: {
         'tightest': '-0.02em',      // Display headings

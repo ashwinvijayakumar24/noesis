@@ -16,9 +16,5 @@ this repo.
 **Papers are not included.** PDFs are gitignored. `fetch_openreview.py` and
 `build_corpus.py` download them from the original hosts.
 
-**Not covered by the code license:** the typeface in
-`services/frontend/public/fonts/` and the university logos in
-`services/frontend/public/`. They belong to their owners.
-
 The 15 submissions are identified by OpenReview ID, which is also the file name. To
 see a paper and its reviews, open `https://openreview.net/forum?id=<file name>`.

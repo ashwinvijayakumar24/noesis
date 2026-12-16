@@ -240,5 +240,4 @@ the ground rules for people and coding agents.
 ## License
 
 [MIT](LICENSE). It covers the code and the documents written for this project. The
-bundled research data, the typeface and the university logos keep their own terms; see
-[data sources](docs/DATA_SOURCES.md).
+bundled research data keeps its own licenses; see [data sources](docs/DATA_SOURCES.md).
