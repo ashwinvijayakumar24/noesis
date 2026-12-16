@@ -114,7 +114,8 @@ TRANSFERABLE REVIEW CHECKLIST:
 # PROMPT ORDERING / PREFIX CACHING
 # --------------------------------
 # OpenAI's automatic prompt cache keys on an exact *token prefix*. The three
-# panel calls for one draft share ~95% of their text (calibration block + the
+# panel calls for one draft share 87.4% of their text, measured (calibration
+# block + the
 # full manuscript + profile context) and differ only in the persona block and a
 # small per-persona context slice. To let that shared text be cached once and
 # reused by the other two calls, everything invariant must come FIRST and

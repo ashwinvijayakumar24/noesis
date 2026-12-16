@@ -3,7 +3,7 @@
 **Headline.** A draft-analysis run that dies after the reviewer panel and resumes
 instead of restarting saves **$0.1605 of a $0.1832 run (87.6%) and 70,425 of
 77,847 tokens**. Averaged uniformly over all 18 possible durable-prefix lengths
-the saving is **$0.0566/run (30.9%) and 26,024 tokens**.
+the saving is **$0.0566/run (30.9%) and 21,834 tokens**.
 *n* = 160 measured node replays (8 papers × 17 nodes, plus 24 for the 3-persona
 fan-out), no-corpus configuration.
 
@@ -244,7 +244,7 @@ Savings by how far the durable prefix reached:
 | **15 nodes** | **reviewer_judge_node** | **0.1605** | **70,425** | **89.8 s** | **87.6%** |
 | 16 nodes | meta_reviewer_node | 0.1649 | 72,233 | 92.9 s | 90.0% |
 | 17 nodes | synthesize_report | 0.1832 | 77,847 | 105.5 s | 100% |
-| *uniform mean over all 18* | | **0.0566** | **26,024** | | **30.9%** |
+| *uniform mean over all 18* | | **0.0566** | **21,834** | | **30.9%** |
 
 The shape is the point: **the value is almost entirely in the tail.** The reviewer
 fan-out alone is 52% of the run's cost, so a crash *after* it is worth ~14× more

@@ -8820,7 +8820,7 @@
       "blank_lines": 0,
       "duplicate_span_ids": 0,
       "files": [
-        "/Applications/Ashwin/Programming/personal projects/startup/noesis/scripts/eval/results/node_eval_spans.jsonl"
+        "scripts/eval/results/node_eval_spans.jsonl"
       ],
       "lines_read": 259,
       "malformed_lines": 0,

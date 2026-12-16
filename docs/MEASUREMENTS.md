@@ -297,15 +297,15 @@ Three readings:
 
 ### 4. Keyword v2 — the OR fix holds at 5.7× the scale
 
-| | v1 `keyword_search_chunks` | v2 `keyword_search_chunks_v2` |
-|---|---|---|
-| queries returning zero rows | **321 / 338** (95%) | **0 / 338** |
-| total rows across the run (k=50) | 60 | 16 900 |
-| recall@10 | 0.0022 | **0.1447** (66× ) |
-| MRR | 0.0311 | **0.6675** |
-| NDCG@10 | 0.0110 | **0.3830** |
-| MAP | 0.0021 | **0.1439** |
-| % of attainable recall@10 | 0% | **28%** |
+| | n | v1 `keyword_search_chunks` | v2 `keyword_search_chunks_v2` |
+|---|---|---|---|
+| queries returning zero rows | 338 | **321 / 338** (95%) | **0 / 338** |
+| total rows across the run (k=50) | 338 | 60 | 16 900 |
+| recall@10 | 338 | 0.0022 | **0.1447** (66× ) |
+| MRR | 338 | 0.0311 | **0.6675** |
+| NDCG@10 | 338 | 0.0110 | **0.3830** |
+| MAP | 338 | 0.0021 | **0.1439** |
+| % of attainable recall@10 | 338 | 0% | **28%** |
 
 `KEYWORD_SEARCH_DEGRADED` was clear for **both** runs. These are real results.
 
@@ -334,15 +334,15 @@ by construction; `test_rrf_is_invariant_to_score_scale` pins it.
 
 #### The result
 
-| | dense (os ×5) | RRF k=60 | Δ |
-|---|---|---|---|
-| recall@1 | **0.0341** | 0.0305 | **−10.6%** |
-| recall@5 | **0.1365** | 0.1198 | **−12.2%** |
-| recall@10 | **0.2195** | 0.2042 | **−7.0%** |
-| recall@20 | **0.3062** | 0.2993 | −2.3% |
-| MRR | 0.7328 | **0.7335** | +0.1% |
-| NDCG@10 | **0.5191** | 0.4989 | **−3.9%** |
-| MAP | 0.2319 | **0.2431** | **+4.8%** |
+| | n | dense (os ×5) | RRF k=60 | Δ |
+|---|---|---|---|---|
+| recall@1 | 338 | **0.0341** | 0.0305 | **−10.6%** |
+| recall@5 | 338 | **0.1365** | 0.1198 | **−12.2%** |
+| recall@10 | 338 | **0.2195** | 0.2042 | **−7.0%** |
+| recall@20 | 338 | **0.3062** | 0.2993 | −2.3% |
+| MRR | 338 | 0.7328 | **0.7335** | +0.1% |
+| NDCG@10 | 338 | **0.5191** | 0.4989 | **−3.9%** |
+| MAP | 338 | 0.2319 | **0.2431** | **+4.8%** |
 
 **RRF loses to dense on every recall level and on NDCG@10, ties on MRR, and wins
 only on MAP.** MAP rewards deep ordering over the whole ranked list, and the
@@ -364,7 +364,7 @@ proof was on the fusion.
 
 #### Why it loses — the mechanism, not a guess
 
-The keyword leg is roughly two-thirds as good as dense (recall@10 0.1447 vs
+The keyword leg is roughly two-thirds as good as dense (n=338; recall@10 0.1447 vs
 0.2195) and its errors are **not** independent of dense's in the way fusion
 needs. [§ Keyword query formulation](#keyword-query-formulation) §5 identified the failure mode and it reproduces here
 at scale: on claims made of generic academic filler, an OR of
@@ -385,10 +385,10 @@ shows exactly this happening.
 | 120 | 0.0303 | 0.1197 | 0.2044 | 0.2993 | 0.7311 | 0.4987 | 0.2428 |
 | 300 | 0.0303 | 0.1194 | 0.2044 | 0.2993 | 0.7306 | 0.4988 | 0.2428 |
 
-**`k_rrf` barely matters, and it converges.** Across a 60× span the whole grid
+**`k_rrf` barely matters, and it converges (n=338).** Across a 60× span the whole grid
 moves by 0.007 on recall@10 and 0.014 on NDCG@10, and everything from 60 upward
 is identical to three decimals. The only visible structure is at the small end:
-`k_rrf = 5` sharpens the top ranks enough to *lose* 0.013 NDCG@10, because a
+`k_rrf = 5` sharpens the top ranks enough to *lose* 0.013 NDCG@10 (n=338), because a
 sharpened top rank means trusting the keyword leg's confident #1, and the keyword
 leg's confident #1 is frequently a long survey paper.
 
@@ -583,7 +583,7 @@ selects between them with the `KEYWORD_SEARCH_V2` env flag, **default off**.
 ### 1. The finding
 
 The first baseline measured keyword search at **recall@10 = 0.0040** against
-dense at **0.4221**. That reads like a broken retriever. It is not.
+dense at **0.4221** (n=59 queries). That reads like a broken retriever. It is not.
 
 `keyword_search_chunks` builds its query with `plainto_tsquery`, which **ANDs
 every lemma**:
@@ -652,7 +652,7 @@ footnote.
 
 Requiring ≥30 % of the query's lemmas to be present looked like the obvious way
 to cut the 78 %. Measured, it produced **recall@10 = 0.2643, NDCG@10 = 0.4578,
-MAP = 0.2253 — identical to four decimals** to no floor at all, at **8×** the
+MAP = 0.2253 — identical to four decimals** to no floor at all (n=59), at **8×** the
 latency (217 ms vs 27 ms; the per-row lexeme `INTERSECT` cannot use the GIN
 index). `ts_rank` already down-weights chunks matching few query terms, so the
 floor was redundant with the ranking rather than additive to it. Not shipped.
@@ -696,13 +696,13 @@ query, same 59 queries:
   [0, 1].
 - **Flag 1** divides by `1 + log(length)`, so long chunks stop ranking high
   merely for containing more words. It is the only change that improved recall@1
-  (0.0339 → 0.0472) and MRR (0.668 → 0.746).
+  (0.0339 → 0.0472) and MRR (0.668 → 0.746), n=59.
 - **`ts_rank_cd` was worse on every metric** (recall@10 0.2174, NDCG@10 0.3916).
   Cover density rewards query terms appearing *close together* — the right
   instinct for a phrase query, the wrong one for a 20-lemma OR where no chunk
   contains most of the terms.
 
-`2|32` beats `1|32` on recall@20 (0.4405 vs 0.3939) and loses on everything
+`2|32` beats `1|32` on recall@20 (0.4405 vs 0.3939, n=59) and loses on everything
 else. `1|32` was chosen because MRR and NDCG@10 describe the top of the list,
 which is what a fusion consumes.
 
@@ -732,20 +732,20 @@ topics with both queries and an ingested corpus, 86 label docs, 118 indexed
 docs). Reproduce with `scripts/eval/db.py` + `retrieval.run_retrieval_eval`'s
 `run_eval`; nothing was written to `results/retrieval_eval.jsonl`.
 
-| | `keyword_search_chunks` | `keyword_search_chunks_v2` |
-|---|---|---|
-| queries returning **zero rows** | **55 / 59** | **0 / 59** |
-| median rows returned (k = 50) | **0** | **50** |
-| total rows across the run | 6 | 2950 |
-| recall@10 | 0.0026 | **0.2841** |
-| precision@10 | 0.0051 | **0.4339** |
-| hit-rate@10 (≥1 relevant doc in top 10) | 0.0339 | **0.9322** |
-| MRR | 0.0339 | **0.7460** |
-| NDCG@10 | 0.0098 | **0.4960** |
-| MAP | 0.0026 | **0.2669** |
-| latency | ~4 ms | ~22–42 ms |
-| misses: *retrieval failure* (never returned) | 996 | 593 |
-| misses: *ranking failure* (returned, below k) | 0 | 150 |
+| | n | `keyword_search_chunks` | `keyword_search_chunks_v2` |
+|---|---|---|---|
+| queries returning **zero rows** | 59 | **55 / 59** | **0 / 59** |
+| median rows returned (k = 50) | 59 | **0** | **50** |
+| total rows across the run | 59 | 6 | 2950 |
+| recall@10 | 59 | 0.0026 | **0.2841** |
+| precision@10 | 59 | 0.0051 | **0.4339** |
+| hit-rate@10 (≥1 relevant doc in top 10) | 59 | 0.0339 | **0.9322** |
+| MRR | 59 | 0.0339 | **0.7460** |
+| NDCG@10 | 59 | 0.0098 | **0.4960** |
+| MAP | 59 | 0.0026 | **0.2669** |
+| latency | 59 | ~4 ms | ~22–42 ms |
+| misses: *retrieval failure* (never returned) | 59 | 996 | 593 |
+| misses: *ranking failure* (returned, below k) | 59 | 0 | 150 |
 
 `KEYWORD_SEARCH_DEGRADED` was clear for both runs — these are real results, not
 swallowed errors.
@@ -761,7 +761,7 @@ The difference is the label snapshot: more corpora have been built since, and
 this run restricts the label set to the 4 scorable topics. The old-vs-new
 comparison above is within one run and is the one to quote. (2) **Dense was not
 re-measured under this label snapshot** — re-running it costs OpenAI query
-embeddings. [§ Retrieval baseline (superseded)](#retrieval-baseline-superseded)'s dense recall@10 = 0.4221 is from the earlier
+embeddings. [§ Retrieval baseline (superseded)](#retrieval-baseline-superseded)'s dense recall@10 = 0.4221 (n=59) is from the earlier
 snapshot and is therefore *approximately*, not exactly, comparable.
 
 ---
@@ -774,7 +774,7 @@ eyeballing.
 
 **Aggregate 1 — precision against the random baseline.** With 15.3 relevant docs
 per query on average out of 118 indexed, a retriever returning random documents
-would score precision@10 ≈ 0.14. Per topic:
+would score precision@10 ≈ 0.14 (n=59 queries). Per topic:
 
 | topic | queries | relevant docs | P@10 | random P@10 | lift | R@10 |
 |---|---|---|---|---|---|---|
@@ -855,7 +855,7 @@ rather than picking one.
 Before: the keyword leg returned nothing for 93 % of queries. Any fusion would
 have been dense scaled by 0.7, and the exercise could not have shown a benefit
 because there was nothing to fuse. After: the leg returns rows for 100 % of
-queries at recall@10 = 0.2841, precision@10 = 0.4339, MRR = 0.746 — roughly
+queries at recall@10 = 0.2841, precision@10 = 0.4339, MRR = 0.746 (n=59) — roughly
 two-thirds of dense's recall@10 (0.4221, earlier snapshot), with a plausibly
 different error profile (it wins on claims with distinctive terminology, loses
 on generic ones). That is a leg worth fusing.
@@ -951,15 +951,15 @@ Relevance unit: **document**. k = 10. Chunk oversample ×5 (each query asks the
 index for 50 chunks, which are max-pooled to documents and then truncated to k).
 Corpus: 118 documents / 2124 chunks in local pgvector. Binary relevance.
 
-| metric | **dense** (pgvector HNSW, cosine) | **keyword** (Postgres FTS) |
-|---|---|---|
-| recall@1 | **0.0896** | 0.0034 |
-| recall@5 | **0.3051** | 0.0040 |
-| recall@10 | **0.4221** | 0.0040 |
-| recall@20 | **0.5299** | 0.0040 |
-| MRR | **0.8836** | 0.0339 |
-| NDCG@10 | **0.6526** | 0.0112 |
-| MAP | **0.4391** | 0.0040 |
+| metric | n | **dense** (pgvector HNSW, cosine) | **keyword** (Postgres FTS) |
+|---|---|---|---|
+| recall@1 | 59 | **0.0896** | 0.0034 |
+| recall@5 | 59 | **0.3051** | 0.0040 |
+| recall@10 | 59 | **0.4221** | 0.0040 |
+| recall@20 | 59 | **0.5299** | 0.0040 |
+| MRR | 59 | **0.8836** | 0.0339 |
+| NDCG@10 | 59 | **0.6526** | 0.0112 |
+| MAP | 59 | **0.4391** | 0.0040 |
 
 Both runs are byte-identical on re-execution (config hashes `7330ae9c1e22ce33`
 and `cf6b3f1b3fc00644`; two runs of each are on disk with identical metrics).
@@ -1005,7 +1005,7 @@ weighted by query count:
 | 10 | 0.7789 | 0.4221 | 54% |
 | 20 | 0.8798 | 0.5299 | 60% |
 
-So dense recall@10 of 0.42 is 54% of the maximum this label design permits, not
+So dense recall@10 of 0.42 (n=59) is 54% of the maximum this label design permits, not
 42% of a reachable 100%. Anyone comparing 0.4221 against a published recall@10
 from a benchmark with one relevant document per query is comparing two different
 quantities.
@@ -1436,14 +1436,14 @@ past 80 does not buy more recall here — it buys a different plan.
 confirmed to contain no index scan (the harness refuses to record an "exact"
 point whose plan used an index).
 
-| | k = 50 | k = 10 |
-|---|---|---|
-| ANN recall vs exact | 1.0000 *by definition* | 1.0000 *by definition* |
-| recall@10 vs labels | 0.3488 | 0.2054 |
-| NDCG@10 vs labels | 0.6245 | 0.4461 |
-| MRR vs labels | 0.8972 | 0.8927 |
-| server p50 / p95 (ms) | 23.19 / 48.56 | 16.70 / 19.89 |
-| client p50 / p95 (ms) | 25.47 / 52.79 | 18.35 / 22.08 |
+| | n | k = 50 | k = 10 |
+|---|---|---|---|
+| ANN recall vs exact | 59 | 1.0000 *by definition* | 1.0000 *by definition* |
+| recall@10 vs labels | 59 | 0.3488 | 0.2054 |
+| NDCG@10 vs labels | 59 | 0.6245 | 0.4461 |
+| MRR vs labels | 59 | 0.8972 | 0.8927 |
+| server p50 / p95 (ms) | 59 | 23.19 / 48.56 | 16.70 / 19.89 |
+| client p50 / p95 (ms) | 59 | 25.47 / 52.79 | 18.35 / 22.08 |
 
 The exact-scan p50 was measured three times across three sweep runs: **17.8,
 23.2, 27.4 ms**. That ±25% spread is machine noise (a laptop under other load),
@@ -1673,7 +1673,7 @@ rather than replacing it.
 * **Label metrics:** `retrieval/metrics.py` (ranx), document relevance unit,
   k = 10, binary relevance, via the mandatory
   `sha256(pdf)[:16] ↔ uuid5(namespace, sha256)` id translation.
-* **Label-set drift:** [§ Retrieval baseline (superseded)](#retrieval-baseline-superseded) reports dense recall@10 = 0.4221
+* **Label-set drift:** [§ Retrieval baseline (superseded)](#retrieval-baseline-superseded) reports dense recall@10 = 0.4221 (n=59)
   with labels fingerprint `019bee4a06eb2d39`. This sweep measures 0.3488 with
   fingerprint `425df789a844f1f3`. The difference is the label set, not the
   retriever — another lane added PDFs under `corpora/` between the two runs.
@@ -2131,7 +2131,7 @@ once.
 | excluded | why it matters |
 |---|---|
 | upload + Supabase Storage download | network, user-visible, unmeasured |
-| **PDF parsing (Docling / GROBID)** | **not measured here, and not small: `CREATEX_PRESENTATION.md` (untracked local file, no longer in the repo) puts the user-visible path at ~3.5 min against the 65 s of graph time measured below, so the excluded remainder is larger than what is included** |
+| **PDF parsing (Docling / GROBID)** | **not measured here, and not small: the later end-to-end run (`scripts/eval/E2E_LATENCY.md`, p50 212.82 s, n=7) puts the user-visible path at ~3.5 min against the 65 s of graph time measured below, so the excluded remainder is larger than what is included** |
 | publish writes (`stage_only=True`) | suppressed deliberately |
 | checkpoint writes (`checkpoint_enabled=False`) | suppressed deliberately |
 
@@ -2389,8 +2389,10 @@ calls with a genuine fan-in join at meta-review. Making them parallel is the
 right call and it measurably helps.
 
 **2. The magnitude is roughly half what is claimed, and 66% is out of reach.**
-Measured two independent ways, the fan-out buys **1.48×–1.52×, a 32–34%
-reduction** in graph time.
+Measured two ways, the fan-out buys **1.48×–1.52×, a 32–34% reduction** in graph
+time. The two are not fully independent: the stub's reviewer latency profile was
+calibrated from the same n=3 run that produced the 51.15 s span sum, so the
+agreement is a consistency check, not a replication.
 
 Work through Amdahl on the measured serial baseline. Reviewer work is 51.15 s of
 a 98.11 s serial run — a parallel fraction of **52%**. Three-way parallelism
@@ -2410,7 +2412,7 @@ number is arithmetically unreachable for this architecture.
 parallel reviewers the graph takes **64.67 s**, not 18 s. Serialized, it would
 take about **98 s**, not 53 s. And 64.67 s is graph-only: add parsing, upload
 and the publish writes and the user-visible figure moves further from 18 s, in
-the direction of the ~3.5 min in `CREATEX_PRESENTATION.md` (untracked local file, no longer in the repo). The 18 s figure is
+the direction of the 212.82 s p50 (n=7) later measured in `scripts/eval/E2E_LATENCY.md`. The 18 s figure is
 closest in magnitude to a *single reviewer node* (17.05 s measured here), which
 is likely where it came from.
 
@@ -2420,12 +2422,12 @@ runs the reviewers sequentially, no recorded timing from one, and no artefact
 anywhere claiming to be the 53 s baseline. `fanout.py` serializes today's code;
 it does not reconstruct whatever was measured, if anything ever was.
 
-#### What the owner may and may not now claim
+#### What these measurements do and do not support
 
-**May claim, with this document as the citation:**
+**Supported by this document:**
 
 * "Parallelizing the reviewer panel cuts graph time by **32–34%** (1.48–1.52×),
-  measured two independent ways: a controlled serial-vs-parallel A/B at n=20 per
+  measured two ways: a controlled serial-vs-parallel A/B at n=20 per
   arm, and per-node span arithmetic on a real-LLM run."
 * "The reviewer stage itself goes **2.79× faster** against a 3.0× ceiling."
 * "One draft analysis is **~65 s of graph time** and **$0.137** in LLM spend, at
@@ -2435,9 +2437,9 @@ it does not reconstruct whatever was measured, if anything ever was.
 * "Under open-loop Poisson load this process saturates at ~0.03 req/s and
   goodput collapses to zero at roughly twice that."
 
-**May NOT claim:**
+**Not supported:**
 
-* **66%.** It is not achievable from a 27% parallel fraction and was not
+* **66%.** It is not achievable from a 52% parallel fraction and was not
   measured.
 * **18 s, or 53 s.** Neither corresponds to any measured quantity here.
 * **Any end-to-end or user-visible latency.** Parsing, upload and storage are

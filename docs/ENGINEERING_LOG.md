@@ -1,6 +1,8 @@
 # ENGINEERING_LOG.md
 
-Running record of each wave from `EXECUTION_PLAN.md`: what was built, what was verified, and what was found. Numbers here are measured, not estimated. Anything unverified says so.
+Running record of each wave of work: what was built, what was verified, and what was found. Numbers here are measured, not estimated. Anything unverified says so.
+
+Entries below name some files as they were at the time. `LATENCY.md`, `NODE_COST.md`, `PROMPT_CACHE.md`, `BASELINE_15.md`, `KEYWORD_QUERY.md`, `ANN_SWEEP.md` and `BUILD_REPORT.md` are now sections of [MEASUREMENTS.md](MEASUREMENTS.md).
 
 ---
 
@@ -280,9 +282,9 @@ Snapshot `230c6ea9d9b7e8fd`, **n = 338**, ceiling **0.5199**, `plan: index`, con
 | dense ×5 control | 0.2200 | 42.3% | 0.5196 | — (27.7 ms total) | $0.00 |
 | **+ `bge-reranker-v2-m3`, top-50** | **0.2270** | **43.7%** | **0.5328** | **13,314 ms** | $0.00 |
 
-**+0.0070 recall@10 (+3.2%) for +13.3 s per query — 481× the first stage.** Real rather than noise (the pipeline is deterministic; run-to-run variance measured at 0.0000). Free and local, so the cost is entirely latency.
+**+0.0070 recall@10 (+3.2%, n=338) for +13.3 s per query — 481× the first stage.** Real rather than noise (the pipeline is deterministic; run-to-run variance measured at 0.0000). Free and local, so the cost is entirely latency.
 
-🔑 **The finding that matters is the failure attribution, not the delta.** `retrieval_failure` is **unchanged at 6,011 — 86.5% of all misses are documents that were never in the candidate pool.** `ranking_failure` moved 933 → 880. recall@20 is flat.
+🔑 **The finding that matters is the failure attribution, not the delta.** `retrieval_failure` is **unchanged at 6,011 — 86.5% of all misses are documents that were never in the candidate pool.** `ranking_failure` moved 933 → 880. recall@20 is flat (n=338 queries).
 
 > ↻ **Corrected 2026-08-01 by `scripts/eval/retrieval/FIRSTSTAGE.md`.** This section originally concluded *"the headroom is first-stage recall, not ranking"* and recommended widening the pool. **That conclusion did not survive measurement.** The arithmetic reproduces exactly from an independent driver; the interpretation was wrong. See the next section — the 6,011 is an artefact of the depth limit, and widening the pool buys +0.0027.
 
@@ -302,9 +304,9 @@ The mechanism: `chunk_oversample` counts **chunks** while the relevance unit is 
 | shipped (×5, 50-chunk pool) | 0.2200 | 6,011 | 933 |
 | **exact, whole corpus, no depth limit** | **0.2227** | **20** | 6,922 |
 
-**Eliminating the pool limit entirely moves recall@10 by +0.0027.** The 6,011 was an artefact of the depth limit, not a coverage fact — and the failure simply moves from `retrieval` to `ranking`.
+**Eliminating the pool limit entirely moves recall@10 by +0.0027 (n=338).** The 6,011 was an artefact of the depth limit, not a coverage fact — and the failure simply moves from `retrieval` to `ranking`.
 
-- **A perfect reranker over the shipped pool tops out at recall@10 = 0.2982; dense already reaches 73.8% of it.** The cross-encoder captured 0.0070 of a maximum 0.0782. **The reranking lane is closed.**
+- **A perfect reranker over the shipped pool tops out at recall@10 = 0.2982 (n=338); dense already reaches 73.8% of it.** The cross-encoder captured 0.0070 of a maximum 0.0782. **The reranking lane is closed.**
 - **Depth is not a lever:** 0.0000 movement from 120 chunks to the whole corpus — 8× the pool documents, zero change.
 - **Chunk granularity is not a lever:** 5,948 → 17,844 sub-chunks, re-embedded and scored in memory, **+0.0013**. Nothing was written to the shared DB; digest verified before and after.
 - **The largest single term is the benchmark's own construction.** **69.4% of cited documents (229/330) rank top-10 for *some* claim in their manuscript, median rank 4** — against 18.9% per-claim at median rank 53. The label design asks every claim to retrieve the whole bibliography.
@@ -325,7 +327,7 @@ json.loads('') -> JSONDecodeError
 
 **Found by arithmetic, not by inspection** — the rerank arm reproduced the control to **17 significant figures** on three rank-sensitive metrics (`0.22000627228526437` against `0.22000627228526437`). No working reranker can do that.
 
-Fixed: budget 2000, `response_format={"type": "json_object"}`, verified live (`finish_reason "stop"`, 64 reasoning + 21 output tokens, correct reordering). The fallback stays — a reranker that takes down retrieval is worse than one that declines to reorder — but its invisibility is gone: outcomes counted in `_RERANK_STATS`, empty bodies distinguished from parse failures, both paths logged, and `rerank_stats()` lets an eval arm assert the reranker actually ran. Corrected, it recovers **1 ranking failure of 222 (+0.0003 recall@10)** at $0.00224 and 10.6 s/query — **0.45%** of its failure population against the free local cross-encoder's **5.7%**.
+Fixed: budget 2000, `response_format={"type": "json_object"}`, verified live (`finish_reason "stop"`, 64 reasoning + 21 output tokens, correct reordering). The fallback stays — a reranker that takes down retrieval is worse than one that declines to reorder — but its invisibility is gone: outcomes counted in `_RERANK_STATS`, empty bodies distinguished from parse failures, both paths logged, and `rerank_stats()` lets an eval arm assert the reranker actually ran. Corrected, it recovers **1 ranking failure of 222 (+0.0003 recall@10, n=100 queries)** at $0.00224 and 10.6 s/query — **0.45%** of its failure population against the free local cross-encoder's **5.7%**.
 
 ### 🟢 The agent harness, scored against this pipeline — `github.com/ashwinvijayakumar24/reviewer-agent`
 
@@ -365,8 +367,6 @@ What the harness established that transfers back here:
 
 `53s → 18s` and `66%` (no sequential baseline exists) · "no quality loss" (and **any** quality delta — unresolvable at present n) · "lifted quality on evals" · user counts · whether 0.75 is the right gate threshold · production retrieval quality · the section-aware chunking arm · ANN latency at the current corpus size · RRF as a first-stage pool feeding a reranker (still open: reranking was measured on a *dense* first stage, never on an RRF pool) · whether non-gold items are findings or hallucinations (unmeasurable under this label design).
 
-> The full claim-by-claim mapping, with each figure's source document and the corrections it forced, is the claims audit (private) §3.
-
 ---
 
 ## Wave 0 — foundations — COMPLETE (2026-07-30)
@@ -400,7 +400,7 @@ The two failures are **pre-existing on the uncommitted working tree**, not regre
 
 ### Findings from live DB introspection (PostgreSQL 17.6, 2026-07-30)
 
-The database was unpaused, so four of the audit's open questions are closed. Details in the learning audit (private) § CORRECTIONS.
+The database was unpaused, so four open questions are closed.
 
 | Finding | Value |
 |---|---|
@@ -491,7 +491,7 @@ Gate verdicts: 61 `ok`, 12 `needs_retry`, 4 `ok_sources_pruned`. **All 12 `needs
 
 Same shape as the tautological `precision = 1.0` in `judge_openreview.py:307-324`: a metric that cannot produce a bad number.
 
-**Third correction to the publish-gate resume bullet**, on top of "it does not block" and "contamination never fails a run". The honest claim is narrower than the addendum proposed and must be revised.
+**Third correction to how the publish gate is described**, on top of "it does not block" and "contamination never fails a run". The gate scores and labels each run. It does not block publication by default, contamination never fails a run, and `verbatim_anchor_coverage` cannot fail, so it is not evidence that anchors are verbatim.
 
 ### 🔴 The retrieval label/query join is empty — N2's baseline is blocked
 
@@ -635,15 +635,15 @@ Suites: **895 backend** (2 deferred failures), **365 eval**.
 
 ### Retrieval (document unit, k=10, 59 queries, 903 judgments, 118 docs / 2,124 chunks)
 
-| metric | dense | keyword | ceiling |
-|---|---|---|---|
-| recall@1 | **0.0896** | 0.0034 | 0.106 |
-| recall@5 | **0.3051** | 0.0040 | 0.531 |
-| recall@10 | **0.4221** | 0.0040 | 0.779 |
-| recall@20 | **0.5299** | 0.0040 | 0.880 |
-| MRR | **0.8836** | 0.0339 | — |
-| NDCG@10 | **0.6526** | 0.0112 | — |
-| MAP | **0.4391** | 0.0040 | — |
+| metric | n | dense | keyword | ceiling |
+|---|---|---|---|---|
+| recall@1 | 59 | **0.0896** | 0.0034 | 0.106 |
+| recall@5 | 59 | **0.3051** | 0.0040 | 0.531 |
+| recall@10 | 59 | **0.4221** | 0.0040 | 0.779 |
+| recall@20 | 59 | **0.5299** | 0.0040 | 0.880 |
+| MRR | 59 | **0.8836** | 0.0339 | — |
+| NDCG@10 | 59 | **0.6526** | 0.0112 | — |
+| MAP | 59 | **0.4391** | 0.0040 | — |
 
 **recall@k is capped by construction** — a query inherits its manuscript's entire reference list, so one with 37 relevant documents cannot exceed recall@10 = 10/37. Dense achieves 84% / 58% / 54% / 60% of what is attainable. **Quote the ceiling with the number or the number is misleading.**
 
@@ -695,7 +695,7 @@ Fixed at the source: both `retry_utils` wrappers now emit one, inside the valida
 - **The progress bar went backwards four times per run**, not two.
 - **`match.py` bypasses the budget system** — it calls the OpenAI client directly, so its calls are neither recorded nor bounded by the ceilings.
 - **`get_pdf_page_count` fabricates `10` on any exception**, and that value feeds the adaptive chunking tier.
-- Hand-checked two queries rather than trusting aggregates. Explains why MRR 0.88 reads so much better than recall 0.42: one strongly on-topic paper dominates rank 1 while the other 7–36 cited references never surface.
+- Hand-checked two queries rather than trusting aggregates. Explains why MRR 0.88 reads so much better than recall 0.42 (n=59): one strongly on-topic paper dominates rank 1 while the other 7–36 cited references never surface.
 
 ### Caveats that travel with every number above
 

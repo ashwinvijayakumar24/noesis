@@ -166,19 +166,19 @@ one. **No number here is differenced against anything outside this snapshot.**
 oversample ×5, k=10, relevance unit = document, query plan `index` on both runs ·
 config hash `5d1408923f74702d` on both.
 
-| | **legacy** (run `63d8281c6eeb`) | **exact** (run `e05d808dffc9`) | ceiling |
-|---|---|---|---|
-| chunks in index | **5,948** | **5,924** (−24) | — |
-| `recall@10` | **0.2195** (42% of attainable) | **0.2186** (42%) | **0.5199** |
-| `recall@20` | 0.3062 (40%) | 0.3052 (40%) | 0.7599 |
-| `recall@5` | 0.1365 (46%) | 0.1363 (46%) | 0.2939 |
-| `recall@1` | 0.0341 (49%) | 0.0343 (49%) | 0.0694 |
-| `ndcg@10` | 0.5191 | 0.5145 | — |
-| `mrr` | 0.7328 | 0.7312 | — |
-| `map` | 0.2319 | 0.2310 | — |
-| total misses | 6,946 | 6,964 | — |
-| — retrieval failures | 6,010 | 6,028 | — |
-| — ranking failures | 936 | 936 | — |
+| | n | **legacy** (run `63d8281c6eeb`) | **exact** (run `e05d808dffc9`) | ceiling |
+|---|---|---|---|---|
+| chunks in index | — | **5,948** | **5,924** (−24) | — |
+| `recall@10` | 338 | **0.2195** (42% of attainable) | **0.2186** (42%) | **0.5199** |
+| `recall@20` | 338 | 0.3062 (40%) | 0.3052 (40%) | 0.7599 |
+| `recall@5` | 338 | 0.1365 (46%) | 0.1363 (46%) | 0.2939 |
+| `recall@1` | 338 | 0.0341 (49%) | 0.0343 (49%) | 0.0694 |
+| `ndcg@10` | 338 | 0.5191 | 0.5145 | — |
+| `mrr` | 338 | 0.7328 | 0.7312 | — |
+| `map` | 338 | 0.2319 | 0.2310 | — |
+| total misses | 338 | 6,946 | 6,964 | — |
+| — retrieval failures | 338 | 6,010 | 6,028 | — |
+| — ranking failures | 338 | 936 | 936 | — |
 
 ### Reading it
 
@@ -254,7 +254,7 @@ worth $0.1452.
 > ⚠️ **One run was contaminated before the restore.** Retrieval record
 > `3a5e8995583e` (`arm: dense_x5_control`, config hash `93fd20285ed9088b`,
 > 2026-07-31T23:48:47Z) was written by another agent while the exact-arm corpus
-> was live in the database. It reads `recall@10 = 0.2186` — byte-identical to the
+> was live in the database. It reads `recall@10 = 0.2186` (n=338) — byte-identical to the
 > exact arm, not to the 0.2195 legacy corpus its owner would have assumed. **That
 > record was measured against a 5,924-chunk index and should be re-run.** The
 > underlying hazard is structural and outlives this task: the retrieval eval

@@ -51,7 +51,7 @@ to its control rather than merely adjacent to it.
 This is the whole story in two rows. **86.5% of all misses are chunks the first
 stage never returned**, and no reranker can ever fix one of those — reranking is
 a permutation of a fixed pool. Of the 933 misses it *could* address, it fixed
-53. `recall@20` is unchanged (0.3066 → 0.3067) for the same reason: at k = 20 you
+53. `recall@20` is unchanged (0.3066 → 0.3067, n=338) for the same reason: at k = 20 you
 are already seeing most of what a 50-candidate pool can offer, so reordering it
 buys almost nothing.
 
@@ -76,12 +76,12 @@ chunking, or a better embedding.
 >   ground truth by construction.
 > - **Deeper retrieval: measured, +0.0027.** Scoring every query against all
 >   5,948 chunks with no depth limit takes `retrieval_failure` 6,011 → 20 and
->   recall@10 0.2200 → 0.2227. The failures relabel as `ranking`; they do not go
+>   recall@10 0.2200 → 0.2227 (n=338). The failures relabel as `ranking`; they do not go
 >   away. Depth alone, plan forced, moves **0.0000** from 120 chunks to the whole
 >   corpus.
 > - **Better chunking: measured, +0.0013.** 5,948 → 17,844 sub-chunks,
 >   re-embedded and scored in memory.
-> - **A perfect reranker over this pool tops out at recall@10 = 0.2982, and
+> - **A perfect reranker over this pool tops out at recall@10 = 0.2982 (n=338), and
 >   dense already reaches 73.8% of it.** The cross-encoder took 0.0070 of a
 >   maximum 0.0782.
 >
@@ -130,7 +130,7 @@ their `n` so nobody mistakes them for the headline.
 | ×25 (250) | `seqscan` | 0.2251 | 0.2089 | −0.0162 | 0.4909 | 0.7318 | 62.7 s / 81.4 s |
 | ×50 (500) | `seqscan` | 0.2251 | 0.2143 | −0.0108 | 0.4878 | **0.7936** | **128.1 s** / 144.7 s |
 
-Control NDCG@10 is 0.4478 at ×5 and 0.4744 at every deeper point; control MRR is
+Control NDCG@10 (n=12) is 0.4478 at ×5 and 0.4744 at every deeper point; control MRR is
 0.6042 then 0.6906. Three things fall out, and the first two do not depend on the
 thin `n`:
 
@@ -142,7 +142,7 @@ thin `n`:
 2. **Latency is linear in candidates and brutal**: 13.6 → 31.8 → 62.7 → 128.1 s,
    i.e. ~2.6 ms per candidate, unchanged across the sweep. Reranking a 500-
    candidate pool costs **two minutes per query** on this hardware.
-3. **MRR rises monotonically with depth (0.6230 → 0.7936) while recall@10 goes
+3. **MRR rises monotonically with depth (0.6230 → 0.7936, n=12) while recall@10 goes
    negative past ×5.** The cross-encoder is increasingly good at putting *one*
    strongly on-topic document first, and increasingly willing to promote
    semantically-similar-but-uncited documents into the rest of the top 10. That
@@ -290,7 +290,7 @@ table above; different query set, different ceiling.
 Fixed, it runs cleanly — `finish_reason='stop'`, 0 parse failures — and consumes
 **1,408 reasoning tokens** on its last call, which is why a 100-token budget was
 never going to work. And having run, it recovered **1 ranking failure out of
-222** (222 → 221). recall@10 moves +0.0003.
+222** (222 → 221). recall@10 moves +0.0003 (n=100).
 
 So the honest reading is three-layered, and only the first two were previously
 knowable:
@@ -298,7 +298,7 @@ knowable:
 1. As shipped, it does not rerank. 100/100 and 338/338 no-ops.
 2. Fixed, it reranks correctly and costs **$0.00224 and 10.6 s per query** —
    2.3× the price of the broken version, since reasoning tokens are billed.
-3. Fixed, it buys **+0.0003 recall@10**. On the same failure population the free
+3. Fixed, it buys **+0.0003 recall@10** (n=100). On the same failure population the free
    local cross-encoder recovered **53 of 933 (5.7%)** against this model's
    **1 of 222 (0.45%)**, at comparable latency and no cost.
 
@@ -320,7 +320,7 @@ listed here so no one quotes them.
 
 | run_id | arm | reading | why discarded |
 |---|---|---|---|
-| `3a5e8995583e` | `dense_x5_control` | recall@10 **0.2186** | Measured 23:48:47Z while R2's experimental 5,924-chunk corpus was live in the shared eval database. It is R2's corpus under my config, not a control. |
+| `3a5e8995583e` | `dense_x5_control` | recall@10 **0.2186** (n=338) | Measured 23:48:47Z while R2's experimental 5,924-chunk corpus was live in the shared eval database. It is R2's corpus under my config, not a control. |
 
 **The published `0.2195` does not reproduce, and that is not a code change.**
 The sequence, with nothing edited between readings:
@@ -337,7 +337,7 @@ and fresh embeddings — **content-equivalent, not measurement-equivalent**. The
 proof that the corpus itself is intact: the exact-search arm (`--chunk-oversample
 12`, which flips the planner to `seqscan`) reproduces its published **0.2227 bit
 for bit** on the restored index. Only the approximate path moved. **An HNSW graph
-rebuilt over identical content shifts recall@10 by 0.0005.**
+rebuilt over identical content shifts recall@10 by 0.0005 (n=338).**
 
 The control for everything in this document is therefore **0.2200**, measured
 three times in the same window as the arm it brackets, not the published 0.2195.

@@ -31,18 +31,18 @@ the embedding width and the vector column type change.**
 
 ### As shipped — HNSW, ef_search 80, 50-chunk pool, n = 338
 
-| metric | ceiling | control `vector(1536)` | arm `halfvec(3072)` | Δ |
-|---|---|---|---|---|
-| recall@1 | 0.0694 | 0.0341 | 0.0344 | **+0.0003** |
-| recall@5 | 0.2939 | 0.1366 | 0.1383 | **+0.0017** |
-| **recall@10** | **0.5199** | **0.2199** | **0.2229** | **+0.0030** |
-| recall@20 | 0.7599 | 0.3067 | 0.3020 | **−0.0047** |
-| MRR | — | 0.7335 | 0.7372 | +0.0037 |
-| NDCG@10 | — | 0.5196 | 0.5307 | +0.0111 |
-| MAP | — | 0.2320 | 0.2337 | +0.0017 |
-| pool oracle@10 | — | 0.2982 | 0.2969 | −0.0013 |
-| mean pool documents | — | 19.77 | 19.41 | −0.36 |
-| plan (observed) | — | `index` | `index` | — |
+| metric | n | ceiling | control `vector(1536)` | arm `halfvec(3072)` | Δ |
+|---|---|---|---|---|---|
+| recall@1 | 338 | 0.0694 | 0.0341 | 0.0344 | **+0.0003** |
+| recall@5 | 338 | 0.2939 | 0.1366 | 0.1383 | **+0.0017** |
+| **recall@10** | 338 | **0.5199** | **0.2199** | **0.2229** | **+0.0030** |
+| recall@20 | 338 | 0.7599 | 0.3067 | 0.3020 | **−0.0047** |
+| MRR | 338 | — | 0.7335 | 0.7372 | +0.0037 |
+| NDCG@10 | 338 | — | 0.5196 | 0.5307 | +0.0111 |
+| MAP | 338 | — | 0.2320 | 0.2337 | +0.0017 |
+| pool oracle@10 | 338 | — | 0.2982 | 0.2969 | −0.0013 |
+| mean pool documents | 338 | — | 19.77 | 19.41 | −0.36 |
+| plan (observed) | 338 | — | `index` | `index` | — |
 
 ### Exact — whole corpus, no HNSW graph in the comparison, n = 338
 
@@ -53,22 +53,22 @@ index reads 0.2199 where the identical 50-chunk pool scored *exactly* reads
 — which is the same size as the effect being measured. So both arms were also
 scored exactly, in memory, against all 344 documents.
 
-| metric | ceiling | control `1536` | arm `3072` | Δ |
-|---|---|---|---|---|
-| recall@1 | 0.0694 | 0.0351 | 0.0345 | **−0.0006** |
-| recall@5 | 0.2939 | 0.1369 | 0.1398 | **+0.0029** |
-| **recall@10** | **0.5199** | **0.2227** | **0.2247** | **+0.0020** |
-| recall@20 | 0.7599 | 0.3420 | 0.3404 | **−0.0016** |
-| MRR | — | 0.7438 | 0.7399 | −0.0039 |
-| NDCG@10 | — | 0.5221 | 0.5313 | +0.0092 |
-| MAP | — | 0.3862 | 0.3913 | +0.0051 |
+| metric | n | ceiling | control `1536` | arm `3072` | Δ |
+|---|---|---|---|---|---|
+| recall@1 | 338 | 0.0694 | 0.0351 | 0.0345 | **−0.0006** |
+| recall@5 | 338 | 0.2939 | 0.1369 | 0.1398 | **+0.0029** |
+| **recall@10** | 338 | **0.5199** | **0.2227** | **0.2247** | **+0.0020** |
+| recall@20 | 338 | 0.7599 | 0.3420 | 0.3404 | **−0.0016** |
+| MRR | 338 | — | 0.7438 | 0.7399 | −0.0039 |
+| NDCG@10 | 338 | — | 0.5221 | 0.5313 | +0.0092 |
+| MAP | 338 | — | 0.3862 | 0.3913 | +0.0051 |
 
 (MAP and recall@20 read much higher here than in the ANN table because the exact
 run ranks all 344 documents rather than the ~20 a 50-chunk pool surfaces. The
 two tables are internally comparable and must not be compared *across*.)
 
 **The signs do not agree.** recall@10 up, recall@1 and recall@20 down, NDCG up,
-MRR down. Doubling the embedding width moved recall@10 by **+0.0020 against
+MRR down. Doubling the embedding width moved recall@10 by **+0.0020 (n=338) against
 0.2972 of headroom — 0.7% of the gap**, and moved three of the seven metrics the
 wrong way. That is not a small win. It is noise with a direction chosen by
 whichever metric you read first.
@@ -109,7 +109,7 @@ whole corpus.** In σ: 0.87 → 0.88. The wider vector shifts both means down by
 similar amount — everything is slightly less similar to everything in 3072-space
 — and the *gap between them does not change*.
 
-This is decisive in a way the recall table is not. Recall@10 moved +0.0020 while
+This is decisive in a way the recall table is not. Recall@10 moved +0.0020 (n=338) while
 the quantity any real embedding improvement must move stayed flat. Per the rule
 this arm was commissioned under: **when recall moves without separation moving,
 distrust the recall.**

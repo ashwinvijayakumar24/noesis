@@ -753,7 +753,8 @@ def distil_spans(root: Path) -> dict[str, Any]:
         "present": True,
         "source": SRC_SPANS,
         "traces": len(traces),
-        "parse": result.stats.to_dict(),
+        # Repo-relative, so the tracked file does not depend on whose machine ran it.
+        "parse": {**result.stats.to_dict(), "files": [f"scripts/eval/{SRC_SPANS}"]},
         "nodes": rows,
         "tokens": tokens.to_dict(),
         "cost": {
@@ -1431,8 +1432,8 @@ def _render_retrieval(block: dict) -> list[str]:
         "> a particular labels fingerprint, queries fingerprint and corpus size.",
         "> This corpus grew from 118 documents / 4 topics to 344 / 15 mid-project",
         "> and the label fingerprint changed twice with it. **Numbers from two",
-        "> different snapshots are not comparable.** `recall@10 = 0.4221` and",
-        "> `recall@10 = 0.3488` are not a regression; they are two different",
+        "> different snapshots are not comparable.** `recall@10 = 0.4221`",
+        "> (n=59) and `recall@10 = 0.3488` (n=59) are not a regression; they are two different",
         "> questions. Each table below is scoped to one snapshot and says which.",
         "",
         "### Label snapshots present",
