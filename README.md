@@ -113,9 +113,8 @@ half of the total. The rest was mostly reading the PDF, twice.
 
 ```mermaid
 flowchart TD
-    U[Draft PDF] --> API[FastAPI]
-    API --> Q[Celery worker, Redis queue]
-    Q --> P[PDF parsing<br/>GROBID or Docling, PyMuPDF fallback]
+    U[Draft PDF] --> Q[FastAPI, then a Celery worker]
+    Q --> P[PDF parsing<br/>GROBID or Docling]
     P --> A
     subgraph G[LangGraph pipeline, 18 steps]
       A[Read the paper<br/>structure, profile, references, claims] --> B[Check the literature<br/>citations, search, gaps, citation judge]
@@ -127,9 +126,8 @@ flowchart TD
       R2 --> J
       R3 --> J
     end
-    DB[(Postgres with pgvector)] <--> B
-    J --> DB
-    DB --> UI[React app]
+    DB[(Postgres, pgvector)] --> B
+    J --> UI[Report in the React app]
 ```
 
 If the editor pass finds the draft unreviewable, the graph skips the reviewers and
