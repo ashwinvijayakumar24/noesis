@@ -1,162 +1,245 @@
 # Noesis
 
+[![CI](https://github.com/ashwinvijayakumar24/noesis/actions/workflows/ci.yml/badge.svg)](https://github.com/ashwinvijayakumar24/noesis/actions/workflows/ci.yml)
+![Status: paused](https://img.shields.io/badge/status-paused-lightgrey.svg)
+![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
+
 Noesis reads an academic manuscript and critiques it the way a reviewer would. You upload a draft PDF; an 18-node LangGraph pipeline extracts its structure, claims and references, retrieves related work from a project corpus, checks citations against what the cited papers actually say, runs a panel of reviewer personas over the text, and returns a report of weaknesses, unsupported claims and coverage gaps. **It does not rewrite the draft.**
+
+Noesis was built as a startup. It is now paused and open source, and this repo is
+kept as a record of the engineering.
 
 The companion repo [`reviewer-agent`](https://github.com/ashwinvijayakumar24/reviewer-agent) is an autonomous tool-calling agent built to do the same job, benchmarked head-to-head against this pipeline on identical labels. Both directions are published, including where each one loses.
 
----
-
 ## Status: paused, and open-sourced
 
-**There is no running product.** The AWS backend is torn down. `www.noesis.is` serves a marketing-only page behind the `VITE_FREEZE_MODE` flag (`services/frontend/src/config/site.ts`); every backend-dependent route redirects to a contact page. Do not clone this expecting a deployable service.
+**There is no running product.** The AWS backend and the database are shut down. `www.noesis.is` still serves a marketing page, behind the `VITE_FREEZE_MODE` flag (`services/frontend/src/config/site.ts`); every page that needs the backend redirects to a contact page. Do not clone this expecting a deployable service.
 
 Three reasons it stopped, in the order they mattered:
 
-**1. The market moved from both ends at once.** In June 2026 Anthropic shipped Claude Science, whose reviewer agent checks citations and calculations — the same job this pipeline's `citation_judge` and `draft_citation_verification` nodes exist to do. Google's AI co-scientist includes a "virtual peer reviewer" reflection stage. Dedicated startups (Reviewer3 among them) occupy the narrow version. A small team does not out-execute frontier labs on a feature they now ship as a line item.
+**1. The market moved from both ends at once.** In June 2026 Anthropic released [Claude Science](https://www.anthropic.com/news/claude-science-ai-workbench) in beta. It includes a reviewer agent that checks citations and calculations, which overlaps with this pipeline's `citation_judge` and `draft_citation_verification` steps. Google's [AI co-scientist](https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/) has an agent that acts as a "virtual peer reviewer" of the hypotheses it generates. Smaller companies, [Reviewer3](https://reviewer3.com) among them, sell manuscript review directly.
 
-**2. Trust in AI-assisted review collapsed while we were building for it.** The facts are sharper than the sentiment:
+**2. Trust in AI-assisted review fell while we were building for it.**
 
-- **ICML 2026 desk-rejected 497 papers** over reviewer LLM-policy violations — 506 reviewers, 795 flagged reviews, caught by a watermark embedded in every submitted PDF ([ICML, 18 Mar 2026](https://blog.icml.cc/2026/03/18/on-violations-of-llm-review-policies/)).
-- Pangram Labs estimates **21% of ~70,000 ICLR 2026 reviews were fully AI-generated**, with over half showing some AI involvement ([Pangram, Nov 2025](https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated)) — a vendor of AI detection, so read it with that interest in view.
-- **~60% of researchers say AI *conducting* review is unacceptable**, while 57% accept it *assisting* (Nature survey, n > 5,000). That line — assist, never author — is where a product like this has to live, and it is narrow.
-- Venue policy is fragmenting rather than settling: ICLR 2026 requires disclosure, CVPR 2026 bans outright, NeurIPS prohibits on confidentiality grounds while running an opt-in study of AI reviewing.
-
-*My read, not a finding:* reviewer trust fell faster than tooling quality rose. From the outside, a tool that helps you write a better review is now hard to distinguish from one that writes the review for you. That is a positioning problem, and it is not solved by shipping a better model.
+- **ICML 2026 desk-rejected 497 papers** because an author who was also a reviewer had broken a no-LLM policy they agreed to. In all, 795 reviews by 506 reviewers were flagged, using hidden instructions planted in the submission PDFs ([ICML, Mar 2026](https://blog.icml.cc/2026/03/18/on-violations-of-llm-review-policies/)).
+- Pangram Labs estimates that **21% of about 70,000 ICLR 2026 reviews were fully AI-generated**, and that over half showed some AI involvement ([Pangram, Nov 2025](https://www.pangram.com/blog/pangram-predicts-21-of-iclr-reviews-are-ai-generated)). Pangram sells AI detection, so read that with its interest in view.
+- In a Nature survey of 5,229 researchers, **more than 60% said using AI to write an initial review was not appropriate**, while 57% accepted using it to answer questions about a manuscript ([Nature, May 2025](https://www.nature.com/articles/d41586-025-01463-8)). Assist, never author: that is where a product like this has to live, and it is narrow.
+- Conference rules differ. ICLR 2026 [requires disclosure](https://blog.iclr.cc/2025/08/26/policies-on-large-language-model-usage-at-iclr-2026/). CVPR 2026 [bars LLMs from writing reviews](https://cvpr.thecvf.com/Conferences/2026/ReviewerGuidelines). NeurIPS 2026 [bars them unless a paper is specifically approved](https://neurips.cc/Conferences/2026/MainTrackHandbook), partly for confidentiality, while running an [opt-in randomised study](https://neurips.cc/Conferences/2026/ai-reviewing-experiment) of LLM-assisted reviewing.
 
 **3. Time.** I could not give this the continuous attention a product needs.
 
-**It resumes if the opportunity and the time appear.** Until then it is open source — if the pipeline is useful to you, or you want to make it better, take it.
+*My read, not a finding:* a small team does not out-execute frontier labs on a feature they now include in a larger product. And reviewer trust fell faster than tooling quality rose. From the outside, a tool that helps you write a better review is now hard to distinguish from one that writes the review for you. That is a positioning problem, and it is not solved by shipping a better model.
 
-One irony worth recording: a randomised ICLR 2025 study in *Nature Machine Intelligence* found **27% of reviewers revised their reviews after receiving LLM feedback**. The premise worked. The trust didn't hold.
+**It resumes if the opportunity and the time appear.** Until then, the code is here to read and learn from.
 
----
-
-## What is actually interesting here
-
-Not the product. The measurement.
-
-Most of this repo's recent history is an evaluation effort that concluded the pipeline was being *measured* wrongly, and published the corrections:
-
-| Finding | Where |
-|---|---|
-| **The shipped LLM reranker had never reranked anything.** `gpt-5-mini` is a reasoning model; reasoning consumed its entire 100-token completion budget, returning an empty body into a silent `except`. Found by arithmetic — a rerank arm reproduced its control to **17 significant figures**, which no working reranker can do | [`RERANK.md`](scripts/eval/retrieval/RERANK.md) |
-| **The similarity threshold that scores every result was never calibrated.** A source comment specified the study; it was never run. At the deployed 0.55, prefilter recall was **0.202** — four in five true matches never reached the judge. Now calibrated on **n=266** hand-labelled pairs to 0.44 (recall 0.842) | [`CALIBRATION.md`](scripts/eval/ceiling/CALIBRATION.md) |
-| **Only 76 of 212 human review units are addressable by any automated reviewer.** The rest need domain expertise or literature knowledge, are requests rather than defects, or are segmentation fragments. Recall against all 212 is a misleading denominator | [`CEILING.md`](scripts/eval/ceiling/CEILING.md) |
-| **The PDF is parsed twice on every upload** — the same call, the first result used for one length check and discarded | [`E2E_DOUBLEPARSE.md`](scripts/eval/E2E_DOUBLEPARSE.md) |
-| **Resume was dead by construction** — no checkpointer, no `thread_id`. Now proven across real process death: **SIGKILL 27/27**, resumed in a fresh interpreter, recovering **87.6%** of a run's cost | [`CHECKPOINT_RESUME.md`](scripts/eval/CHECKPOINT_RESUME.md) |
-| **Cross-encoder reranking works and is unusable** — +3.2% recall@10 for **+13.3 s per query**, 481× the first stage. And the headroom is not in ranking: a *perfect* reranker over the same pool tops out at 0.2982, with dense already at 73.8% of it | [`FIRSTSTAGE.md`](scripts/eval/retrieval/FIRSTSTAGE.md) |
-
-The house rule throughout: **every number carries its `n` and its ceiling, results are append-only and keyed by config hash, and a capability not observed firing in the logs is not a capability.** Several conclusions here were published, re-measured, and then withdrawn at their source. The retractions are left visible on purpose.
+One irony worth recording: in a randomised ICLR 2025 study, **27% of reviewers who received LLM feedback updated their reviews** ([Nature Machine Intelligence, 2026](https://doi.org/10.1038/s42256-026-01188-x)). In the control group, 9.4% of reviews were updated. The premise worked. The trust didn't hold.
 
 ---
+
+**Short on time?** Read the [results](#results), then [the bugs](#bugs-worth-reading-about).
+**Want the full story?** Read the [write-up](docs/WRITEUP.md).
+
+## Results
+
+The most useful work here is the measurement. Building a proper evaluation showed
+that several parts of the pipeline did not do what I believed. Samples are small,
+written as *n*; see [what is not measured](#what-is-not-measured).
+
+| What I built | What it did | Evidence |
+|---|---|---|
+| 18-step analysis pipeline | Median 213 s from upload to report (n=7 runs of one paper, $0.20 of model calls each). A later set of 4 runs took 118 s, because PDF parsing speed varies widely | [Latency](scripts/eval/E2E_LATENCY.md), [rerun](scripts/eval/E2E_DOUBLEPARSE.md) |
+| Three reviewers in parallel | 1.48× faster graph, a 32.5% cut (n=20 per arm, simulated model delays). The most it could ever save is 52% | [Fan-out](docs/MEASUREMENTS.md#graph-latency-under-load) |
+| Calibrated match threshold | The evaluation now keeps 84% of true matches, up from 20% (n=266 labelled pairs) | [Calibration](scripts/eval/ceiling/CALIBRATION.md) |
+| Review-comment taxonomy | Only 76 of 212 human review comments describe a defect an automated reviewer could find | [Ceiling](scripts/eval/ceiling/CEILING.md) |
+| Retrieval benchmark | Vector search finds 22% of relevant papers in its top ten (n=338 queries). The labels allow at most 52% | [Board](docs/BENCHMARKS.md#retrieval) |
+| Cross-encoder reranking | 3.2% better recall@10, for 13.3 s more per query (n=338). Not worth it | [Reranking](scripts/eval/retrieval/RERANK.md) |
+| Crash-safe resume | 27 of 27 killed runs resumed in a new process, using stand-in steps. Saves 88% of the cost if the crash comes after the reviewers, 31% on average | [Resume](scripts/eval/CHECKPOINT_RESUME.md) |
+| Open-loop load testing | Showed that a standard closed-loop test understates the slowest 1% of requests by 8 to 10 times (simulated model delays) | [Load](docs/MEASUREMENTS.md#graph-latency-under-load) |
+
+*Recall@10* is the share of relevant papers that appear in the top ten results. A
+*closed-loop* test waits for one request to finish before sending the next, so it
+slows down along with the system it is testing.
+
+### The evaluation was hiding the pipeline's work
+
+To score the pipeline, its findings are matched to comments from human reviewers. The
+similarity cut-off for a possible match had never been calibrated, and it threw away
+four in five true matches. Lowering it lets in more false candidates, which a later
+step rejects.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/matcher_threshold_dark.svg">
+  <img alt="Matcher filter on 266 hand-labelled pairs. True matches kept: 20% at 0.55, 84% at 0.44. Kept pairs that are true: 29% at 0.55, 21% at 0.44." src="docs/figures/matcher_threshold_light.svg">
+</picture>
+
+### Better ranking cannot fix retrieval
+
+A strong reranker barely beats plain vector search. Even a perfect one, reordering the
+same candidates, would stop at 0.298.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/retrieval_recall_dark.svg">
+  <img alt="Recall at 10 over 338 queries. Keyword as first shipped 0.002, keyword with the query fixed 0.145, hybrid 0.204, vector search 0.220, vector plus cross-encoder 0.227. Upper limits: perfect reranker 0.298, highest score the labels allow 0.520." src="docs/figures/retrieval_recall_light.svg">
+</picture>
+
+### Half the wait was not the AI
+
+Model calls dominate the analysis graph, but in these runs the graph was only about
+half of the total. The rest was mostly reading the PDF, twice.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/latency_stages_dark.svg">
+  <img alt="Median seconds per stage over 7 runs. Upload and first PDF parse 53.3, ingest with the second PDF parse 48.7, 18-node analysis graph 112.5, load the report 0.1." src="docs/figures/latency_stages_light.svg">
+</picture>
+
+## Bugs worth reading about
+
+- **The reranker that never reranked.** It used a reasoning model with a 100-token
+  limit, and the model spent all 100 on reasoning. The empty answer was caught and
+  ignored. What gave it away was arithmetic: results with and without reranking agreed
+  to 17 significant figures ([investigation](scripts/eval/retrieval/RERANK.md)).
+- **A threshold nobody had calibrated.** A code comment described the study that should
+  set it. The study was never run, so every recall score before it was too low
+  ([calibration](scripts/eval/ceiling/CALIBRATION.md)).
+- **The PDF that was parsed twice.** Upload parsed the whole file for one length check,
+  then threw the result away. The fix cut the upload step from 4.33 s to 0.05 s (n=4
+  per arm), but the change in total time was lost in the noise. It is off by default
+  ([measurement](scripts/eval/E2E_DOUBLEPARSE.md)).
+- **Resume that could not work.** The function existed, but the graph was built without
+  anything to save its state. The working version survives a hard kill, and is off by
+  default ([five causes](scripts/eval/CHECKPOINT_RESUME.md#1-what-was-broken)).
 
 ## Architecture
 
-| Piece | What |
+```mermaid
+flowchart TD
+    U[Draft PDF] --> API[FastAPI]
+    API --> Q[Celery worker, Redis queue]
+    Q --> P[PDF parsing<br/>GROBID or Docling, PyMuPDF fallback]
+    P --> A
+    subgraph G[LangGraph pipeline, 18 steps]
+      A[Read the paper<br/>structure, profile, references, claims] --> B[Check the literature<br/>citations, search, gaps, citation judge]
+      B --> C[Quality and structure checks, editor pass]
+      C --> R1[Reviewer: methodology]
+      C --> R2[Reviewer: literature]
+      C --> R3[Reviewer: clarity]
+      R1 --> J[Reviewer judge, meta-reviewer, report]
+      R2 --> J
+      R3 --> J
+    end
+    DB[(Postgres with pgvector)] <--> B
+    J --> DB
+    DB --> UI[React app]
+```
+
+If the editor pass finds the draft unreviewable, the graph skips the reviewers and
+goes straight to the report. The publish check scores every report, but by default it
+does not block one.
+
+| Path | Contents |
 |---|---|
-| Backend | Python 3.11, FastAPI, Pydantic v2 |
-| Jobs | Celery + Redis |
-| Analysis | 18-node LangGraph workflow, `services/backend/app/workflows/draft_analysis/graph.py` |
-| Data | Supabase Postgres with pgvector (HNSW, cosine, 1536-dim); a local pgvector container for eval |
-| PDF parsing | GROBID and Docling sidecars, PyMuPDF fallback |
-| Frontend | React 19, TypeScript, Vite, Tailwind |
+| [`services/backend/app/workflows/draft_analysis`](services/backend/app/workflows/draft_analysis) | The 18-step graph and its nodes |
+| [`services/backend/app/services`](services/backend/app/services) | Parsing, retrieval, citation checks, publishing |
+| [`services/backend/app/core`](services/backend/app/core) | Spend limits, tracing, configuration |
+| [`services/frontend`](services/frontend) | React 19, TypeScript, Vite and Tailwind app |
+| [`scripts/eval`](scripts/eval) | Evaluation harness, labels and raw results |
+| [`infra`](infra) | Docker Compose profiles and Kubernetes manifests |
 
-## Running it locally
+## Try it
 
-Compose uses **profiles** because the dev machine allocates Docker ~8.2 GB, and GROBID plus Docling are multi-GB emulated `linux/amd64` images. Starting everything at once OOMs.
+> [!WARNING]
+> **The pipeline and the evaluation harness make real, paid OpenAI calls.** Set
+> `export NOESIS_LLM_KILL_SWITCH=1` first. It makes every model call fail instead of
+> spending money. For a paid run, set `NOESIS_LLM_MAX_SPEND_USD` and
+> `NOESIS_LLM_MAX_CALLS` instead.
 
-```bash
-cd infra
-docker compose --profile core up -d                  # redis + local pgvector only
-docker compose --profile parse up -d                 # GROBID + Docling
-docker compose --profile app --profile parse up -d   # the application
-```
-
-**`--profile app` alone fails.** `celery-worker` lives in `app` and declares `depends_on: grobid`, but `grobid` is only in `parse`, and Compose does not auto-enable a dependency's profile. Always pass both. `--profile full` will not fit in 8 GB and is reference only. Details: [`infra/README-profiles.md`](infra/README-profiles.md).
-
-## Evaluation harness
-
-Everything under `scripts/eval/`. It is the most active part of the repo.
-
-- `retrieval/` — retrieval eval against labelled corpora, with construction ceilings and corpus fingerprints
-- `ceiling/` — the label taxonomy and the matcher calibration
-- `node_eval.py`, `trace_report/` — replay a single graph node, with spans, tokens and cost
-- `loadgen/` — open- and closed-loop load generation over the graph
-- `ann_sweep/` — HNSW `ef_search` / `m` sweeps and planner probes
-- `judge.py`, `judge_openreview.py`, `atomize_reviews.py` — scoring against gold critiques and atomized ICLR reviews
-- `benchmarks.py` — regenerates the tracked benchmark board from every local measurement sink
-- `ci_gate.py` — the blocking eval gate: artefact integrity plus a metric-regression check over the sinks tracked in git
-- `trace_cases.py` — mines trace spans into eval case stubs, so the suite grows from real behaviour rather than imagination
+These need Python 3 and nothing else. No API key, no packages:
 
 ```bash
-make benchmarks         # regenerate BENCHMARKS.md + benchmarks.json
-make benchmarks-check   # fail if the tracked board is stale against local sinks
-make eval-gate          # the blocking gate, exactly as CI runs it
-make trace-cases        # mine spans into scripts/eval/cases/ (append-only)
+git clone https://github.com/ashwinvijayakumar24/noesis.git
+cd noesis
+export NOESIS_LLM_KILL_SWITCH=1
+
+make eval-gate                        # check the published results, as CI does
+python3 scripts/eval/make_figures.py  # redraw the charts above from raw data
 ```
 
-The gate is free, offline and credential-free by construction — everything that costs money or needs a database lives in `eval-nightly.yml` and can never block a merge. It compares a metric only against an earlier run at the *same* config identity, declares which direction is a regression rather than inferring it, and reports missing data as a skip rather than a pass. The tolerances and the evidence behind each one are in [`docs/EVAL_GUIDE.md`](docs/EVAL_GUIDE.md).
-
-`trace_cases.py` closes the detection half of the production-trace → eval-case loop. It does not close the replay half: spans carry metadata, not prompts or state, so a case is a triage record with enough identity to find the failure again, not yet a runnable test. That limit is written into the tool, into every case it emits, and into the guide.
-
-The board is deliberately timestamp-free, so an unchanged rerun produces an empty diff. Do not hand-edit it.
-
-### Spend guardrails — read before running anything
-
-The harness makes real OpenAI calls. `services/backend/app/core/llm_budget.py` enforces four environment variables; without them a run will spend money without asking.
-
-| Variable | Effect |
-|---|---|
-| `NOESIS_LLM_KILL_SWITCH` | truthy — every LLM call raises `LLMCallBlocked` |
-| `EVAL_REPLAY_ONLY` | truthy — same, for replay-only runs |
-| `NOESIS_LLM_MAX_CALLS` | integer ceiling on calls |
-| `NOESIS_LLM_MAX_SPEND_USD` | float ceiling on cumulative recorded spend |
-
-Set a ceiling before any paid run. Set the kill switch for anything that should be pure replay.
-
-## What is measured
-
-Every figure carries its `n` and its caveat. A number without both is not quotable. Full board: [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md); derivations: [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md); the running narrative including corrections: [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md).
-
-| Figure | n | Caveat |
-|---|---|---|
-| **User-visible p50 212.82 s** — upload → parse → 18-node graph → first read | 7 complete real runs | Parsing on this host is **bimodal**: a later 4-run measurement with GROBID alone read **117.87 s**, because Docling had been OOM-killing GROBID during the first. CV 36.3%; **no p95 is computed at this `n`, and the harness refuses to.** |
-| Graph stage **112.51 s p50**, 99.5% LLM wait | 7 runs | Not comparable to the older 63.75 s graph figure — that ran `stage_only` with persistence gated off, from a cached fixture. ~10% of the gap is accounted for; the rest is bounded, not explained. |
-| Reviewer-panel parallelism cuts graph wall time **1.48× / 32.5%** | A/B, 20 per arm | Against an Amdahl ceiling of **52%**. The often-repeated `53s → 18s (66%)` is arithmetically unreachable, and no historical serial baseline exists. |
-| **Resume recovers 87.6%** of a run's cost after the reviewer panel | 160 node replays | SIGKILL 27/27 across 9 crash depths, resumed in a fresh interpreter, 0 durable-prefix violations. LangGraph does not await its checkpoint write inline, so "last completed node" is really "last **durable** node". |
-| Dense retrieval **recall@10 = 0.2200**, ceiling **0.5199**, **42% of attainable** | 338 scorable queries | Scoped to label snapshot `230c6ea9d9b7e8fd`; snapshots are never differenced. Local pgvector with PyMuPDF, not production's parsing chain. |
-| Cross-encoder reranking **+3.2% recall@10** | 338 queries | For **+13.3 s per query**, 481× the first stage. Free and local, so the entire cost is latency. |
-| **76 of 212** review units are defect-addressable | 212 hand-labelled | The other 136 need domain expertise or literature knowledge, are requests rather than defects, or are segmentation fragments. Recall against all 212 understates by construction. |
-| Matcher calibrated **0.55 → 0.44** | 266 hand-labelled pairs | Prefilter recall 0.202 → 0.842. **No unit count from this pipeline is quotable to the integer** — the confirmation judge disagrees with *itself* at κ 0.75–0.85, so counts carry ±10% bands. |
-| Cost **$0.20016** across 4 replay runs | 4 runs | **A lower bound.** The matcher bypassed spend guardrails for most of this project's history, so every cost figure here is a floor. |
-| Closed-loop benchmarking understates p99 by **8.2×–9.6×** | matched-throughput open vs closed | Coordinated omission, demonstrated on this graph: closed loop c=8 reports p99 17.45 s where open loop reports 142–168 s. |
-
-### What is not measured
-
-Any quality delta before/after any change — unresolvable at present `n`, because `temperature` is stripped for `gpt-5.2*` models and there is no seed. Production retrieval quality. Whether the publish gate's 0.75 threshold is right. **Whether the four LLM judges inside the pipeline agree with a human** — `reviewer_judge`, `citation_judge`, `analysis_quality_judge` and `meta_reviewer` shape what a user sees, and none has ever been calibrated. User counts.
-
-## Tests
+To run the tests, use Python 3.11:
 
 ```bash
-cd services/backend && python3 -m pytest tests/ -q --ignore=tests/e2e   # 1122 passed, 2 known failures
-python3 -m pytest scripts/eval -q                                       # 902 passed
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r services/backend/requirements.txt -r scripts/eval/requirements.txt
+
+python -m pytest scripts/eval -q
+(cd services/backend && python -m pytest tests/ -q --ignore=tests/e2e)
 ```
+
+To see the frontend, including a scripted walkthrough at `/demo`, use Node 20.19 or later:
+
+```bash
+cd services/frontend && npm install
+VITE_FREEZE_MODE=true VITE_SUPABASE_URL=http://localhost:54321 \
+  VITE_SUPABASE_ANON_KEY=placeholder npx vite
+```
+
+The full app cannot be rebuilt from this repo alone: the earliest database migrations
+are not included, and it needs your own Supabase project and OpenAI key. The parsers
+and databases still run locally with Docker
+([Compose profiles](infra/README-profiles.md)).
+
+## Testing
+
+In a fresh clone with no services running:
+
+| Suite | Passed | Skipped | Expected failures |
+|---|---|---|---|
+| Backend | 1,133 | 40 | 5 |
+| Evaluation harness | 1,015 | 61 | 0 |
+| Frontend | 10 | 0 | 0 |
+
+Skipped tests need a local database or large files that are not in the repo. The five
+expected failures are known gaps, each marked with its reason: an input cap that was
+never built, a placeholder review returned when a reviewer fails, and a scoring bug on
+very short documents that fails three tests. CI runs all three suites without an API
+key. Frontend lint still reports errors and does not block.
+
+## What is not measured
+
+- **Whether any change improved the critiques.** Model output varies between runs, and
+  the samples are too small to tell.
+- **Whether the four model-based judges inside the pipeline agree with a person.** They
+  shape what a user sees, and none has been calibrated.
+- **Labels from a second person.** The labels behind the threshold and the taxonomy
+  come from one labeller.
+- **Retrieval in production.** Those numbers come from a local database and a simpler
+  PDF parser.
+- **Whether 0.75 is the right publish threshold.**
+- **How many people used it.** This repo has no usage data, and I make no claim.
+- **Full costs.** The matching step was not metered for most of the project, so
+  older cost figures are lower bounds.
 
 ## Documentation
 
-- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — the generated board, every measurement with its `n`
-- [`docs/MEASUREMENTS.md`](docs/MEASUREMENTS.md) — what is measured, what is not, what each number cost to establish
-- [`docs/ENGINEERING_LOG.md`](docs/ENGINEERING_LOG.md) — the running record, including corrections and retractions
-- [`docs/EVAL_GUIDE.md`](docs/EVAL_GUIDE.md) — running the harness
-- [`infra/README-profiles.md`](infra/README-profiles.md) — compose profiles and the memory budget
-- [`AGENTS.md`](AGENTS.md) — guide for coding agents working in this repo
+| Document | What it covers |
+|---|---|
+| [Write-up](docs/WRITEUP.md) | The whole story: product, pipeline, findings, what I would change |
+| [Documentation index](docs/README.md) | Every document, and which to read first |
+| [Benchmark board](docs/BENCHMARKS.md) | Every recorded number with its sample size |
+| [Measurements](docs/MEASUREMENTS.md) | How those numbers were produced |
+| [Engineering log](docs/ENGINEERING_LOG.md) | The running record, with corrections left visible |
+| [Evaluation guide](docs/EVAL_GUIDE.md) | Running the harness, and what CI checks |
+| [Kubernetes](docs/K8S.md) | A local-cluster exercise: probes, autoscaling, rolling restarts |
+| [Data sources](docs/DATA_SOURCES.md) | Where the papers, reviews and labels come from |
 
 ## Contributing
 
-The pipeline is paused, not abandoned. Issues and PRs are welcome, particularly on the things this repo already knows are wrong: the four uncalibrated in-pipeline judges, the double parse, and the embedding model — which the retrieval work identified as the only remaining lever after depth, chunking and reranking were each measured and found near-flat.
-
-If you change something a number depends on, re-run `make benchmarks` and commit the board.
+The project is paused, not abandoned. Issues and pull requests are welcome,
+especially on known problems: the four uncalibrated judges, the BM25 scoring bug on
+short documents, and trying a different embedding model. [AGENTS.md](AGENTS.md) has
+the ground rules for people and coding agents.
 
 ## License
 
-MIT.
+A license file has not been added yet. MIT is planned, once both people who wrote code
+here have agreed. Until then, please ask before reusing the code. The bundled research data
+keeps its own licenses; see [data sources](docs/DATA_SOURCES.md).
