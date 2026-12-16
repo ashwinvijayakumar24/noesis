@@ -1,7 +1,7 @@
 # Data sources and licenses
 
-The evaluation data comes from other people's work. It keeps its own license,
-whatever license covers the code. No customer data or customer manuscript is in
+The evaluation data comes from other people's work. It keeps its own license.
+The [MIT license](../LICENSE) covers only the code and documents written for this project. No customer data or customer manuscript is in
 this repo.
 
 | Data | Where | Source | License |

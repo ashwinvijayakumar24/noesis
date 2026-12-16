@@ -1,6 +1,7 @@
 # Noesis
 
 [![CI](https://github.com/ashwinvijayakumar24/noesis/actions/workflows/ci.yml/badge.svg)](https://github.com/ashwinvijayakumar24/noesis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Status: paused](https://img.shields.io/badge/status-paused-lightgrey.svg)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
 
@@ -30,7 +31,7 @@ Three reasons it stopped, in the order they mattered:
 
 *My read, not a finding:* a small team does not out-execute frontier labs on a feature they now include in a larger product. And reviewer trust fell faster than tooling quality rose. From the outside, a tool that helps you write a better review is now hard to distinguish from one that writes the review for you. That is a positioning problem, and it is not solved by shipping a better model.
 
-**It resumes if the opportunity and the time appear.** Until then, the code is here to read and learn from.
+**It resumes if the opportunity and the time appear.** Until then it is open source: if the pipeline is useful to you, or you want to make it better, take it.
 
 One irony worth recording: in a randomised ICLR 2025 study, **27% of reviewers who received LLM feedback updated their reviews** ([Nature Machine Intelligence, 2026](https://doi.org/10.1038/s42256-026-01188-x)). In the control group, 9.4% of reviews were updated. The premise worked. The trust didn't hold.
 
@@ -238,6 +239,6 @@ the ground rules for people and coding agents.
 
 ## License
 
-A license file has not been added yet. MIT is planned, once both people who wrote code
-here have agreed. Until then, please ask before reusing the code. The bundled research data
-keeps its own licenses; see [data sources](docs/DATA_SOURCES.md).
+[MIT](LICENSE). It covers the code and the documents written for this project. The
+bundled research data, the typeface and the university logos keep their own terms; see
+[data sources](docs/DATA_SOURCES.md).
