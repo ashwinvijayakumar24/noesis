@@ -318,8 +318,8 @@ want it in CI, it goes in `eval-nightly.yml`.
 
 ```
 .github/workflows/
-  ci.yml               push + pull_request. Now contains an `eval-gate` job.
-  eval-nightly.yml     schedule + workflow_dispatch ONLY. Never blocks a merge.
+  ci.yml               push + pull_request. Contains the `eval-gate` job.
+  eval-nightly.yml     workflow_dispatch (manual runs) ONLY. Never blocks a merge.
 ```
 
 #### `ci.yml` → job `eval-gate`
@@ -333,21 +333,22 @@ It checks out with `fetch-depth: 0` because the append-only check diffs against
 the PR base commit; a shallow clone cannot resolve that ref and the check would
 SKIP silently, which is worse than failing.
 
-Nothing else in `ci.yml` was made stricter. `security` is still `|| true` and the
-frontend steps still `|| echo` to success — those were already non-gating and
-tightening them was not this change's job. The known backend baseline is
-**984 passed, 2 failed** (`test_reviewer_context_caps_long_draft_at_24000`,
-`test_reviewer_panel_failure_returns_empty_list`); both are pre-existing and
-deliberately deferred, and `eval-gate` neither blocks on them nor hides them.
+The other jobs are `backend` (backend tests), `eval-tests` (the whole eval
+suite), `frontend` (unit tests, type check and build) and `security`. `security`
+and the frontend lint step report problems without blocking. No job reads a
+repository secret, and the old EC2 deploy job was removed when the host was shut
+down.
 
-The `deploy` job SSHes into an EC2 box and runs `git reset --hard origin/master`.
-**The product is frozen and that box is torn down** (see `VITE_FREEZE_MODE`), so
-that job cannot succeed. It was left exactly as it was — fixing or removing it is
-out of scope here and would be an unrelated change.
+Five backend tests are marked as expected failures, each with its reason: the
+24,000-character reviewer cap that was never implemented, the placeholder review
+returned when a reviewer fails, and three tests that expose a BM25 scoring bug on
+very short documents. They are marked `strict`, so fixing the behaviour without
+removing the mark fails the build.
 
 #### `eval-nightly.yml`
 
-`schedule` (07:00 UTC) and `workflow_dispatch` only. It has no `needs:`
+Manual runs (`workflow_dispatch`) only. The 07:00 UTC schedule was removed when
+the project was paused. It has no `needs:`
 relationship with any PR job and must **not** be added to branch protection.
 
 | Job | What it does |
@@ -356,17 +357,17 @@ relationship with any PR job and must **not** be added to branch protection.
 | `preflight` | resolves credential presence into job outputs |
 | `node-replay` | paid node replay, with `NOESIS_LLM_MAX_SPEND_USD` set |
 | `retrieval-eval` | paid + DB retrieval eval |
-| `notify` | opens a GitHub issue when a scheduled run fails |
 
 A missing credential produces a **skipped** job and a `::warning::`, never a
-green tick. `skipped` means "not measured", not "passed" — the notification body
-says so explicitly, because the failure mode this repo actually hit was a silent
-absence of measurement, not a loud failure.
+green tick. `skipped` means "not measured", not "passed". The failure mode this
+repo actually hit was a silent absence of measurement, not a loud failure.
 
-Cron on GitHub is best-effort and can be dropped entirely on a quiet repo. Treat
-a missing nightly run as *unknown*, not as *passed*.
+**Why the last scheduled runs failed.** `integrity-strict` turns warnings into
+failures, and the `metric-without-n` check listed 80 metric statements in the
+docs with no sample size beside them. Pull requests only saw a warning. The
+sample sizes have since been added; the check itself was not changed.
 
-### What the owner must configure
+### What a maintainer must configure
 
 No secret values appear anywhere in this repo, and none should be committed.
 Set these as **repository secrets** (Settings → Secrets and variables → Actions):

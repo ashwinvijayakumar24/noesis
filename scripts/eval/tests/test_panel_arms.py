@@ -27,6 +27,22 @@ for _p in (str(REPO_ROOT), str(REPO_ROOT / "services" / "backend")):
 
 from scripts.eval import panel_arms  # noqa: E402
 
+#: The recorded node states live in scripts/eval/cache/, which is gitignored, so
+#: a fresh clone has nothing to assemble. Skipped, not passed.
+requires_state_fixtures = pytest.mark.skipif(
+    not any(panel_arms.DEFAULT_STATE_DIR.glob("*/*.json")),
+    reason="recorded node states (scripts/eval/cache/state) are not in the repo",
+)
+
+
+@pytest.fixture(autouse=True)
+def _neutral_guard_env(monkeypatch):
+    """Mocked tests must not depend on an ambient kill switch. Tests that assert
+    the guardrail fires set it themselves, which still wins over this."""
+    for name in ("NOESIS_LLM_KILL_SWITCH", "EVAL_REPLAY_ONLY",
+                 "NOESIS_LLM_MAX_SPEND_USD", "NOESIS_LLM_MAX_CALLS"):
+        monkeypatch.delenv(name, raising=False)
+
 
 def _units() -> list[dict]:
     """The 212 label units, read straight off the label snapshot.
@@ -576,6 +592,7 @@ def test_cli_dry_run_without_yes_makes_no_calls(capsys, monkeypatch):
 # The assembly measurement -- the cost side, free
 # ---------------------------------------------------------------------------
 
+@requires_state_fixtures
 @pytest.mark.unit
 def test_measure_assembly_reports_both_sides_of_the_trade(monkeypatch):
     """Input falls AND the cacheable prefix falls. Reporting one alone misleads.
@@ -588,7 +605,7 @@ def test_measure_assembly_reports_both_sides_of_the_trade(monkeypatch):
     monkeypatch.delenv(panel_arms.FLAG, raising=False)
 
     out = panel_arms.measure_assembly()
-    assert out["papers"], "expected the committed fixtures to be present"
+    assert out["papers"], "expected the recorded fixtures to be present"
 
     # Scoping sends each persona only its lane, so total input must fall.
     assert out["on_total_chars"] < out["off_total_chars"]
@@ -607,6 +624,7 @@ def test_measure_assembly_leaves_the_flag_unset(monkeypatch):
     assert panel_arms.FLAG not in __import__("os").environ
 
 
+@requires_state_fixtures
 @pytest.mark.unit
 def test_measure_assembly_makes_no_llm_calls(monkeypatch):
     monkeypatch.setenv("NOESIS_LLM_KILL_SWITCH", "1")
@@ -656,12 +674,13 @@ def test_measure_scoped_coverage_leaves_the_flag_unset(monkeypatch):
     assert panel_arms.FLAG not in __import__("os").environ
 
 
+@requires_state_fixtures
 @pytest.mark.unit
 def test_measure_scoped_coverage_flags_papers_that_lose_text(monkeypatch):
     """On this corpus the budget binds above ~31k chars; that must be visible."""
     monkeypatch.delenv(panel_arms.FLAG, raising=False)
     out = panel_arms.measure_scoped_coverage()
-    assert out["papers"], "expected the committed fixtures to be present"
+    assert out["papers"], "expected the recorded fixtures to be present"
     # Every paper is scored, and the verdict is derived, not assumed.
     assert out["coverage_complete"] == (not out["papers_below_95pct"])
     assert 0.0 <= out["min_coverage"] <= 1.0
