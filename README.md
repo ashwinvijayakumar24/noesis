@@ -174,7 +174,7 @@ python -m pytest scripts/eval -q
 (cd services/backend && python -m pytest tests/ -q --ignore=tests/e2e)
 ```
 
-To see the frontend, including a scripted walkthrough at `/demo`, use Node 20.19 or later:
+To see the frontend, including a scripted walkthrough at `/demo`, use Node 22 or later:
 
 ```bash
 cd services/frontend && npm install
